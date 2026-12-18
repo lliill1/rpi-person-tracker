@@ -16,7 +16,7 @@ def cpu_temp():
 
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--detector", default="hog"); ap.add_argument("--seconds", type=int, default=60)
+ap.add_argument("--detector", choices=["face", "hog", "mobilenet"], default=C.DETECTOR_DEFAULT); ap.add_argument("--seconds", type=int, default=60)
 ap.add_argument("--video"); ap.add_argument("--camera", type=int, default=0)
 a = ap.parse_args()
 det = make_detector(a.detector)

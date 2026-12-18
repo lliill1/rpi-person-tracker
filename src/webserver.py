@@ -11,7 +11,7 @@ from urllib.parse import urlparse, parse_qs
 import cv2
 
 PAGE = b"""<html><body style='background:#111;color:#eee;font-family:sans-serif'>
-<h3>Raspberry Pi person tracker</h3><img src='/stream.mjpg' style='max-width:95%'>
+<h3>Raspberry Pi face / person tracker</h3><img src='/stream.mjpg' style='max-width:95%'>
 <pre id=s></pre><script>setInterval(()=>fetch('/status').then(r=>r.text()).then(t=>s.textContent=t),500)</script>
 </body></html>"""
 

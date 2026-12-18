@@ -45,9 +45,42 @@ class MobileNetSSDDetector:
             cls, conf = int(out[0, 0, i, 1]), float(out[0, 0, i, 2])
             if cls == self.PERSON_ID and conf >= self.conf:
                 x1, y1, x2, y2 = (out[0, 0, i, 3:7] * np.array([w, h, w, h])).astype(int)
-                res.append((x1, y1, x2 - x1, y2 - y1, conf))
+                x1, y1 = max(0, x1), max(0, y1)
+                x2, y2 = min(w, x2), min(h, y2)
+                if x2 > x1 and y2 > y1:
+                    res.append((x1, y1, x2 - x1, y2 - y1, conf))
         return res
 
 
+class YuNetDetector:
+    """Обнаружение лиц без идентификации личности."""
+    name = "YuNet face"
+
+    def __init__(self):
+        path = os.path.join(os.path.dirname(__file__), '..', C.MODELS_DIR, C.YUNET_MODEL)
+        if not os.path.isfile(path):
+            raise FileNotFoundError("Нет YuNet. Выполните bash tools/download_models.sh face")
+        if tuple(map(int, cv2.__version__.split('.')[:2])) < (4, 8):
+            raise RuntimeError("YuNet требует OpenCV >= 4.8. Запустите bash tools/install.sh и используйте .venv/bin/python")
+        self.net = cv2.FaceDetectorYN.create(path, '', (C.PROC_W, C.PROC_H), C.FACE_CONF, C.FACE_NMS, 5000)
+
+    def detect(self, frame):
+        h, w = frame.shape[:2]
+        self.net.setInputSize((w, h))
+        _, faces = self.net.detect(frame)
+        result = []
+        if faces is None:
+            return result
+        for row in faces:
+            if not np.isfinite(row).all():
+                continue
+            x, y, bw, bh = row[:4]
+            x1, y1 = max(0, int(x)), max(0, int(y))
+            x2, y2 = min(w, int(x+bw)), min(h, int(y+bh))
+            if x2 > x1 and y2 > y1:
+                result.append((x1, y1, x2-x1, y2-y1, float(row[14])))
+        return result
+
+
 def make_detector(kind):
-    return MobileNetSSDDetector() if kind == "mobilenet" else HOGDetector()
+    return {'face': YuNetDetector, 'mobilenet': MobileNetSSDDetector, 'hog': HOGDetector}[kind]()
