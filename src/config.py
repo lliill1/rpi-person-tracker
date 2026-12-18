@@ -58,3 +58,37 @@ MIN_STEP = 0.4
 SERVO_IDLE_SECONDS = 0.45
 
 PWM_CHIP = None  # optional explicit RP1 PWM0 sysfs controller
+
+# Conservative motion and reduced inference load.
+PROC_W, PROC_H = 320, 240
+MAX_STEP = 1.0
+MOVE_GAIN = 2.5
+MIN_STEP = 0.3
+MOVE_INTERVAL = 0.8
+SETTLE_TIME = 0.55
+DETECT_INTERVAL = 0.12
+SERVO_RELAX = True
+SERVO_IDLE_SECONDS = 0.50
+LOST_TIMEOUT = 1.0
+
+# Motion-aware recovery. Temporary misses never latch a STOP condition.
+REACQUIRE_MAX_FRACTION = 0.30  # bounded radius, relative to image width
+MATCH_MARGIN = 0.12            # reject ambiguous spatial matches
+DIR_ERROR_MARGIN = 0.012       # 1.2% of full image width
+DIR_CONFIRM_MOVES = 3          # consecutive completed corrections
+
+# v7: bounded, continuous corrections instead of isolated one-degree pulses.
+DEADZONE = 0.075
+MOVE_START = 0.13
+MAX_STEP = 14.0           # total correction, not an individual PWM update
+MOVE_GAIN = 26.0         # degrees per normalized horizontal error
+MIN_STEP = 2.0
+MOVE_INTERVAL = 0.35
+SETTLE_TIME = 0.35
+SMOOTH_ALPHA = 0.55
+SERVO_SPEED = 28.0       # nominal commanded degrees per second
+SERVO_UPDATE_INTERVAL = 0.065
+SERVO_MAX_INCREMENT = 2.8 # never catch up in a single large jump after a slow frame
+SERVO_IDLE_SECONDS = 0.30
+MOTION_LOST_TIMEOUT = 0.45
+DIR_CONFIRM_MOVES = 3

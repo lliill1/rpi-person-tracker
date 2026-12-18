@@ -103,15 +103,15 @@ class Servo:
                 pin, min_angle=0, max_angle=180,
                 min_pulse_width=C.SERVO_MIN_PULSE, max_pulse_width=C.SERVO_MAX_PULSE,
                 initial_angle=C.SERVO_CENTER)
-        self._last_move = time.time()
+        self._last_move = time.monotonic()
 
     def set_angle(self, a: float):
         a = max(C.SERVO_MIN_ANGLE, min(C.SERVO_MAX_ANGLE, a))
-        if abs(a - self.angle) < 0.3 and (not self._d or self._d.value is not None):
+        if abs(a - self.angle) < 0.3 and (self._d is None or self._d.value is not None):
             return
         self.angle = a
-        self._last_move = time.time()
-        if self._d:
+        self._last_move = time.monotonic()
+        if self._d is not None:
             self._d.angle = a
         else:
             print(f"[SIM] servo -> {a:.1f} deg")
@@ -119,14 +119,14 @@ class Servo:
     def relax(self, idle=None):
         """Снять управляющий сигнал, если давно не двигались (убирает дрожание/нагрев)."""
         idle = C.SERVO_IDLE_SECONDS if idle is None else idle
-        if self._d and C.SERVO_RELAX and self._d.value is not None and time.time() - self._last_move > idle:
+        if self._d is not None and C.SERVO_RELAX and self._d.value is not None and time.monotonic() - self._last_move > idle:
             self._d.value = None
 
     def center(self):
         self.set_angle(C.SERVO_CENTER)
 
     def close(self):
-        if self._d:
+        if self._d is not None:
             self._d.close()
 
 
